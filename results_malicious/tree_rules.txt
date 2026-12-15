@@ -1,0 +1,22 @@
+|--- sec_ent_mean <= 6.28
+|   |--- sec_ent_min <= 2.66
+|   |   |--- sec_ent_max <= 6.56
+|   |   |   |--- class: 0
+|   |   |--- sec_ent_max >  6.56
+|   |   |   |--- class: 0
+|   |--- sec_ent_min >  2.66
+|   |   |--- n_sections <= 3.50
+|   |   |   |--- class: 0
+|   |   |--- n_sections >  3.50
+|   |   |   |--- class: 0
+|--- sec_ent_mean >  6.28
+|   |--- file_size <= 435108.50
+|   |   |--- sec_ent_min <= 7.20
+|   |   |   |--- class: 1
+|   |   |--- sec_ent_min >  7.20
+|   |   |   |--- class: 1
+|   |--- file_size >  435108.50
+|   |   |--- file_entropy <= 7.54
+|   |   |   |--- class: 1
+|   |   |--- file_entropy >  7.54
+|   |   |   |--- class: 0

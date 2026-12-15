@@ -1,0 +1,22 @@
+|--- sec_ent_mean <= 6.28
+|   |--- header_SizeOfInitializedData <= 34048.00
+|   |   |--- sec_ent_max <= 6.56
+|   |   |   |--- class: 0
+|   |   |--- sec_ent_max >  6.56
+|   |   |   |--- class: 0
+|   |--- header_SizeOfInitializedData >  34048.00
+|   |   |--- header_SizeOfUninitializedData <= 17212.00
+|   |   |   |--- class: 0
+|   |   |--- header_SizeOfUninitializedData >  17212.00
+|   |   |   |--- class: 1
+|--- sec_ent_mean >  6.28
+|   |--- header_SizeOfInitializedData <= 4204.00
+|   |   |--- file_entropy <= 6.06
+|   |   |   |--- class: 0
+|   |   |--- file_entropy >  6.06
+|   |   |   |--- class: 1
+|   |--- header_SizeOfInitializedData >  4204.00
+|   |   |--- sec_ent_min <= 7.20
+|   |   |   |--- class: 0
+|   |   |--- sec_ent_min >  7.20
+|   |   |   |--- class: 1

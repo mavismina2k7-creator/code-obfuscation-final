@@ -1,0 +1,158 @@
+{
+  "target": "malicious",
+  "features": [
+    "file_size",
+    "file_entropy",
+    "n_sections",
+    "sec_ent_max",
+    "sec_ent_min",
+    "sec_ent_mean"
+  ],
+  "validation": {
+    "majority_class": {
+      "f1_mean": 0.0,
+      "f1_std": 0.0
+    },
+    "decision_tree_depth3": {
+      "f1_mean": 0.3723046754768626,
+      "f1_std": 0.04128240160254399
+    },
+    "random_forest": {
+      "f1_mean": 0.6984079841208877,
+      "f1_std": 0.015283476587067104
+    }
+  },
+  "test": {
+    "majority_class": {
+      "all": {
+        "n": 603,
+        "TP": 0,
+        "FP": 0,
+        "FN": 206,
+        "TN": 397,
+        "accuracy": 0.6583747927031509,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "FPR": 0.0,
+        "FNR": 1.0
+      },
+      "predict_seconds": 7.639999967068434e-05,
+      "predict_ms_per_file": 0.00012669983361639193,
+      "strata_unpacked": {
+        "n": 211,
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "TN": 211,
+        "accuracy": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": 0.0,
+        "FPR": 0.0,
+        "FNR": null
+      },
+      "strata_packed": {
+        "n": 392,
+        "TP": 0,
+        "FP": 0,
+        "FN": 206,
+        "TN": 186,
+        "accuracy": 0.4744897959183674,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0,
+        "FPR": 0.0,
+        "FNR": 1.0
+      }
+    },
+    "decision_tree_depth3": {
+      "all": {
+        "n": 603,
+        "TP": 44,
+        "FP": 18,
+        "FN": 162,
+        "TN": 379,
+        "accuracy": 0.7014925373134329,
+        "precision": 0.7096774193548387,
+        "recall": 0.21359223300970873,
+        "f1": 0.3283582089552239,
+        "FPR": 0.04534005037783375,
+        "FNR": 0.7864077669902912
+      },
+      "predict_seconds": 0.0010624999995343387,
+      "predict_ms_per_file": 0.0017620232164748569,
+      "strata_unpacked": {
+        "n": 211,
+        "TP": 0,
+        "FP": 1,
+        "FN": 0,
+        "TN": 210,
+        "accuracy": 0.995260663507109,
+        "precision": 0.0,
+        "recall": null,
+        "f1": 0.0,
+        "FPR": 0.004739336492890996,
+        "FNR": null
+      },
+      "strata_packed": {
+        "n": 392,
+        "TP": 44,
+        "FP": 17,
+        "FN": 162,
+        "TN": 169,
+        "accuracy": 0.5433673469387755,
+        "precision": 0.7213114754098361,
+        "recall": 0.21359223300970873,
+        "f1": 0.3295880149812734,
+        "FPR": 0.0913978494623656,
+        "FNR": 0.7864077669902912
+      }
+    },
+    "random_forest": {
+      "all": {
+        "n": 603,
+        "TP": 136,
+        "FP": 48,
+        "FN": 70,
+        "TN": 349,
+        "accuracy": 0.8043117744610282,
+        "precision": 0.7391304347826086,
+        "recall": 0.6601941747572816,
+        "f1": 0.6974358974358975,
+        "FPR": 0.12090680100755667,
+        "FNR": 0.33980582524271846
+      },
+      "predict_seconds": 0.07517130000633188,
+      "predict_ms_per_file": 0.124662189065227,
+      "strata_unpacked": {
+        "n": 211,
+        "TP": 0,
+        "FP": 0,
+        "FN": 0,
+        "TN": 211,
+        "accuracy": 1.0,
+        "precision": null,
+        "recall": null,
+        "f1": 0.0,
+        "FPR": 0.0,
+        "FNR": null
+      },
+      "strata_packed": {
+        "n": 392,
+        "TP": 136,
+        "FP": 48,
+        "FN": 70,
+        "TN": 138,
+        "accuracy": 0.6989795918367347,
+        "precision": 0.7391304347826086,
+        "recall": 0.6601941747572816,
+        "f1": 0.6974358974358975,
+        "FPR": 0.25806451612903225,
+        "FNR": 0.33980582524271846
+      }
+    }
+  },
+  "n_dev": 2397,
+  "n_test": 603
+}

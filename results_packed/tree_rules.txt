@@ -1,0 +1,22 @@
+|--- file_entropy <= 6.80
+|   |--- sec_ent_max <= 7.11
+|   |   |--- n_sections <= 10.50
+|   |   |   |--- class: 0
+|   |   |--- n_sections >  10.50
+|   |   |   |--- class: 1
+|   |--- sec_ent_max >  7.11
+|   |   |--- file_entropy <= 6.77
+|   |   |   |--- class: 1
+|   |   |--- file_entropy >  6.77
+|   |   |   |--- class: 0
+|--- file_entropy >  6.80
+|   |--- sec_ent_min <= 2.66
+|   |   |--- sec_ent_max <= 6.53
+|   |   |   |--- class: 0
+|   |   |--- sec_ent_max >  6.53
+|   |   |   |--- class: 1
+|   |--- sec_ent_min >  2.66
+|   |   |--- sec_ent_min <= 3.27
+|   |   |   |--- class: 0
+|   |   |--- sec_ent_min >  3.27
+|   |   |   |--- class: 1

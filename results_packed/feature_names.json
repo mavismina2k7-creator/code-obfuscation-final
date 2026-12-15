@@ -1,0 +1,8 @@
+[
+  "file_size",
+  "file_entropy",
+  "n_sections",
+  "sec_ent_max",
+  "sec_ent_min",
+  "sec_ent_mean"
+]

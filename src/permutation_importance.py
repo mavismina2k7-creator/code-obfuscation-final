@@ -37,8 +37,17 @@ splitter = GroupShuffleSplit(
 )
 dev_idx, test_idx = next(splitter.split(X, y, groups))
 
-X_test = X.iloc[test_idx]
-y_test = y.iloc[test_idx]
+test_df = df.iloc[test_idx]
+
+packed_mask = test_df["packed"].astype(int).eq(1)
+
+X_test = X.loc[test_df.index[packed_mask]]
+y_test = y.loc[test_df.index[packed_mask]]
+
+if X_test.empty or y_test.nunique() < 2:
+    raise ValueError("Packed test data must contain both classes.")
+
+print(f"Packed test samples: {len(X_test)}")
 
 # 3. Kiểm tra mô hình có đúng với danh sách đặc trưng không
 if list(model.feature_names_in_) != features:
