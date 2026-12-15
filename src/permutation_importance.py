@@ -11,10 +11,10 @@ from sklearn.model_selection import GroupShuffleSplit
 
 SEED = 42
 
-CSV_PATH = "../data/processed/features.csv"
-MODEL_PATH = "../results_malicious_headers/random_forest.joblib"
-FEATURES_PATH = "../results_malicious_headers/feature_names.json"
-OUTPUT_PATH = "../results_malicious_headers/permutation_importance.csv"
+CSV_PATH = "data/processed/features.csv"
+MODEL_PATH = "results_mal_extra/random_forest.joblib"
+FEATURES_PATH = "results_mal_extra/feature_names.json"
+OUTPUT_PATH = "results_mal_extra/permutation_importance.csv"
 
 # 1. Đọc dữ liệu, mô hình và danh sách đặc trưng
 df = pd.read_csv(CSV_PATH)
