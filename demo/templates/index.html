@@ -1,0 +1,1257 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PackScope</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-muted: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #18181b;
+      --text-secondary: #52525b;
+      --text-muted: #71717a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --amber: #b45309;
+      --amber-soft: #fffbeb;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --radius: 12px;
+      --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+      --shadow-md: 0 4px 16px rgba(24, 24, 27, 0.05);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--text);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+    .nav-tabs {
+      display: inline-flex;
+      background: var(--surface-muted);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font: 500 13px 'Inter', sans-serif;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+    .ghost-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font: 500 13px 'Inter', sans-serif;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .ghost-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    /* Layout */
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .page-head {
+      max-width: 640px;
+      margin: 0 auto 28px;
+      text-align: center;
+    }
+    .page-head h1 {
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      margin-bottom: 8px;
+    }
+    .page-head p {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 14px;
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      box-shadow: var(--shadow-sm);
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: #f8fbff;
+    }
+    .drop-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: var(--surface-muted);
+      color: var(--text);
+      display: inline-grid;
+      place-items: center;
+      margin-bottom: 12px;
+    }
+    .dropzone h2 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .dropzone p { font-size: 13px; color: var(--text-muted); }
+
+    .sample-bar {
+      max-width: 740px;
+      margin: 14px auto 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .sample-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font: 500 12px 'JetBrains Mono', monospace;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .sample-chip:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Cards & Results */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+    }
+    .result-section { margin-top: 28px; display: none; }
+    .result-section.visible { display: block; animation: fadeIn 0.2s ease; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .file-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .file-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+    .file-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meta-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .meta-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+    .meta-value {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .hash-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .hash-text {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 240px;
+    }
+    .text-btn {
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font: 600 12px 'Inter', sans-serif;
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .badge.green { background: var(--green-soft); color: var(--green); border: 1px solid #bbf7d0; }
+    .badge.amber { background: var(--amber-soft); color: var(--amber); border: 1px solid #fde68a; }
+    .badge.rose { background: var(--rose-soft); color: var(--rose); border: 1px solid #fecdd3; }
+    .badge.neutral { background: var(--surface-muted); color: var(--text-secondary); border: 1px solid var(--border); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .grid-2, .grid-4, .meta-strip { grid-template-columns: 1fr; }
+      .nav-inner { flex-wrap: wrap; }
+    }
+
+    /* Verdict cards */
+    .stage-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .stage-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 12px;
+    }
+    .verdict-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .verdict-status { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .verdict-status.green { color: var(--green); }
+    .verdict-status.rose { color: var(--rose); }
+    .verdict-status.amber { color: var(--amber); }
+    .verdict-prob { font-size: 18px; font-weight: 700; }
+
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.35s ease; }
+    .progress-fill.green { background: var(--green); }
+    .progress-fill.rose { background: var(--rose); }
+    .progress-fill.amber { background: var(--amber); }
+    .verdict-note { font-size: 12.5px; color: var(--text-muted); }
+
+    /* Entropy gauge */
+    .scale-wrap {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .scale-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .scale-bar {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #16a34a 0%, #eab308 75%, #e11d48 92%, #be123c 100%);
+    }
+    .scale-marker {
+      position: absolute;
+      top: -4px;
+      width: 4px;
+      height: 16px;
+      border-radius: 2px;
+      background: var(--text);
+      transform: translateX(-50%);
+      box-shadow: 0 0 0 2px #fff;
+    }
+
+    .alert-box {
+      background: var(--amber-soft);
+      border: 1px solid #fde68a;
+      color: #92400e;
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .card-head h3 { font-size: 14.5px; font-weight: 600; }
+    .card-head span { font-size: 12px; color: var(--text-muted); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg);
+    }
+    tr:last-child td { border-bottom: none; }
+    td.num, th.num { text-align: right; }
+
+    .ent-cell {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      min-width: 120px;
+    }
+    .ent-mini-track {
+      width: 56px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      overflow: hidden;
+    }
+    .ent-mini-fill { height: 100%; border-radius: 999px; }
+
+    /* Compare */
+    .compare-picker { display: flex; flex-direction: column; gap: 10px; }
+    .picker-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .file-input-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 10px;
+      padding: 12px 14px;
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .file-input-btn:hover { border-color: var(--accent); }
+    select.sample-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font: 400 13px 'Inter', sans-serif;
+      color: var(--text);
+    }
+    .primary-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--text);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 10px 22px;
+      font: 600 13.5px 'Inter', sans-serif;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .primary-btn:hover { background: #27272a; }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 15px 16px;
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi-delta { font-size: 12px; font-weight: 600; margin-top: 4px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 60;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal {
+      background: var(--surface);
+      border-radius: 14px;
+      max-width: 580px;
+      width: 100%;
+      padding: 22px 24px;
+      box-shadow: 0 20px 44px rgba(24, 24, 27, 0.18);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .modal-close {
+      border: none;
+      background: var(--surface-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+    .info-table { margin-bottom: 14px; }
+    .info-table td:first-child {
+      width: 34%;
+      color: var(--text-muted);
+      font-weight: 500;
+      vertical-align: top;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 24px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      display: none;
+    }
+    .loading.visible { display: block; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L3 7v10l9 5 9-5V7l-9-5z"/>
+            <path d="M12 22V12"/>
+            <path d="M3 7l9 5 9-5"/>
+          </svg>
+        </div>
+        <span>PackScope</span>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Chế độ phân tích">
+        <button class="nav-tab active" data-view="single">Phân tích tệp</button>
+        <button class="nav-tab" data-view="compare">So sánh hai tệp</button>
+      </nav>
+
+      <button class="ghost-btn" id="openInfoBtn">Thông tin mô hình</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: SINGLE FILE -->
+    <section id="view-single" class="view active">
+      <div class="page-head">
+        <h1>Phân tích tĩnh Entropy và cấu trúc PE</h1>
+        <p>Trích xuất đặc trưng trực tiếp từ byte tệp mà không thực thi, hỗ trợ phát hiện đóng gói và kiểm tra bất thường trên PE Header.</p>
+      </div>
+
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="singleFileInput" hidden />
+        <div class="drop-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <h2>Kéo thả tệp vào đây hoặc bấm để chọn từ máy</h2>
+        <p>Hỗ trợ tệp thực thi Windows PE (.exe, .dll) tối đa 50 MB. Tệp không phải PE sẽ được cảnh báo an toàn.</p>
+      </div>
+
+      <div class="sample-bar" id="sampleBar"></div>
+      <div class="loading" id="singleLoading">Đang trích xuất đặc trưng và chạy suy luận...</div>
+
+      <div class="result-section" id="singleResult">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="file-header">
+            <div class="file-title">
+              <span id="resFilename" class="mono"></span>
+              <span id="resPeBadge" class="badge"></span>
+            </div>
+            <div class="file-actions">
+              <button class="ghost-btn" id="exportJsonBtn">Xuất báo cáo JSON</button>
+            </div>
+          </div>
+
+          <div class="meta-strip">
+            <div class="meta-item">
+              <span class="meta-label">Kích thước tệp</span>
+              <span id="resSize" class="meta-value mono"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Entropy toàn tệp</span>
+              <span id="resEntropy" class="meta-value mono"></span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Mã băm SHA-256</span>
+              <div class="hash-row">
+                <span id="resHash" class="hash-text mono"></span>
+                <button class="text-btn" id="copyHashBtn">Sao chép</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="scale-wrap" id="scaleWrap">
+            <div class="scale-head">
+              <span>Thang đo Entropy Shannon (0 đến 8 bit/byte)</span>
+              <span id="scaleZoneLabel"></span>
+            </div>
+            <div class="scale-bar">
+              <div class="scale-marker" id="scaleMarker"></div>
+            </div>
+          </div>
+        </div>
+
+        <div id="nonPeAlert" class="alert-box" style="display:none;"></div>
+
+        <div class="grid-2" id="verdictGrid">
+          <div class="card">
+            <span class="stage-kicker">Giai đoạn 1</span>
+            <div class="stage-title">Phát hiện đóng gói (Packing)</div>
+            <div class="verdict-row">
+              <div id="s1Status" class="verdict-status"></div>
+              <div id="s1Prob" class="verdict-prob mono"></div>
+            </div>
+            <div class="progress-track"><div id="s1Bar" class="progress-fill"></div></div>
+            <div id="s1Sub" class="verdict-note"></div>
+          </div>
+
+          <div class="card">
+            <span class="stage-kicker">Giai đoạn 2</span>
+            <div class="stage-title">Đánh giá tín hiệu mã độc</div>
+            <div class="verdict-row">
+              <div id="s2Status" class="verdict-status"></div>
+              <div id="s2Prob" class="verdict-prob mono"></div>
+            </div>
+            <div class="progress-track"><div id="s2Bar" class="progress-fill"></div></div>
+            <div id="s2Sub" class="verdict-note"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;" id="sectionsCard">
+          <div class="card-head">
+            <h3>Cấu trúc các Section PE</h3>
+            <span>Hiển thị để quan sát trực quan (tên section không dùng làm đầu vào học máy)</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Tên section</th>
+                <th>Quyền</th>
+                <th class="num">Raw Size</th>
+                <th class="num">Virtual Size</th>
+                <th class="num">Entropy (bit/byte)</th>
+              </tr>
+            </thead>
+            <tbody id="sectionsTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;" id="entropyChartCard">
+          <div class="card-head">
+            <h3>Phân bố Entropy cục bộ theo cửa sổ 1.024 byte</h3>
+            <span>Đường nét đứt thể hiện ngưỡng tham chiếu 7.0 bit/byte</span>
+          </div>
+          <div style="height:240px;">
+            <canvas id="windowChart"></canvas>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <h3>6 đặc trưng lõi</h3>
+              <span>Entropy và thống kê section</span>
+            </div>
+            <table>
+              <thead><tr><th>Tên cột</th><th class="num">Giá trị</th></tr></thead>
+              <tbody id="coreTableBody"></tbody>
+            </table>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h3>5 đặc trưng PE Header</h3>
+              <span>Optional Header</span>
+            </div>
+            <table>
+              <thead><tr><th>Tên cột</th><th class="num">Giá trị</th></tr></thead>
+              <tbody id="extraTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COMPARE -->
+    <section id="view-compare" class="view">
+      <div class="page-head">
+        <h1>So sánh đối chiếu hai tệp PE</h1>
+        <p>Đặt hai tệp bất kỳ cạnh nhau để quan sát sự thay đổi về kích thước, số section, phân bố entropy và dự đoán của mô hình.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card compare-picker">
+          <div class="picker-title">Tệp A (Bản gốc hoặc đối chứng)</div>
+          <label class="file-input-btn">
+            <span id="cmpLabelA">Chọn tệp từ máy...</span>
+            <span style="color:var(--accent); font-weight:600;">Duyệt tệp</span>
+            <input type="file" id="cmpFileA" hidden />
+          </label>
+          <select id="cmpSampleA" class="sample-select">
+            <option value="">Hoặc chọn tệp mẫu có sẵn</option>
+          </select>
+        </div>
+
+        <div class="card compare-picker">
+          <div class="picker-title">Tệp B (Biến thể cần kiểm tra)</div>
+          <label class="file-input-btn">
+            <span id="cmpLabelB">Chọn tệp từ máy...</span>
+            <span style="color:var(--accent); font-weight:600;">Duyệt tệp</span>
+            <input type="file" id="cmpFileB" hidden />
+          </label>
+          <select id="cmpSampleB" class="sample-select">
+            <option value="">Hoặc chọn tệp mẫu có sẵn</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-bottom:24px;">
+        <button class="primary-btn" id="runCompareBtn">Thực hiện so sánh</button>
+      </div>
+
+      <div class="loading" id="compareLoading">Đang phân tích và tổng hợp số liệu đối chiếu...</div>
+
+      <div class="result-section" id="compareResult">
+        <div class="grid-4" id="compareKpis"></div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <h3>So sánh các chỉ số Entropy (bit/byte)</h3>
+            <span>Tệp A so với Tệp B</span>
+          </div>
+          <div style="height:260px;">
+            <canvas id="compareChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>Bảng đối chiếu chi tiết</h3>
+            <span>Đặc trưng tĩnh và dự đoán hai giai đoạn</span>
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>Chỉ số</th>
+                <th class="num" id="cmpColA">Tệp A</th>
+                <th class="num" id="cmpColB">Tệp B</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Model Info Modal -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 style="font-size:16px; font-weight:600;">Thông tin mô hình và phạm vi dữ liệu</h3>
+        <button class="modal-close" id="closeInfoBtn">✕</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const fmtInt = (n) => Number(n).toLocaleString('vi-VN');
+    const fmtFloat = (n) => Number(n).toFixed(4);
+    const fmtPct = (p) => (Number(p) * 100).toFixed(1) + '%';
+
+    let windowChartInst = null;
+    let compareChartInst = null;
+    let lastSingleResult = null;
+
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-tab').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    async function loadSamples() {
+      const res = await fetch('/api/samples');
+      const data = await res.json();
+      const bar = document.getElementById('sampleBar');
+      const selA = document.getElementById('cmpSampleA');
+      const selB = document.getElementById('cmpSampleB');
+
+      if (data.samples && data.samples.length > 0) {
+        const label = document.createElement('span');
+        label.textContent = 'Thử nhanh với tệp mẫu:';
+        bar.appendChild(label);
+
+        data.samples.forEach((s) => {
+          const chip = document.createElement('button');
+          chip.className = 'sample-chip';
+          chip.textContent = s.filename;
+          chip.onclick = () => analyzeSingle({ sample: s.filename });
+          bar.appendChild(chip);
+
+          selA.add(new Option(s.label, s.filename));
+          selB.add(new Option(s.label, s.filename));
+        });
+      }
+    }
+
+    const dropzone = document.getElementById('dropzone');
+    const singleInput = document.getElementById('singleFileInput');
+    dropzone.addEventListener('click', () => singleInput.click());
+    dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('dragover'));
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) analyzeSingle({ file: e.dataTransfer.files[0] });
+    });
+    singleInput.addEventListener('change', () => {
+      if (singleInput.files.length) analyzeSingle({ file: singleInput.files[0] });
+    });
+
+    async function callAnalyze({ file, sample }) {
+      const fd = new FormData();
+      if (file) fd.append('file', file);
+      else if (sample) fd.append('sample', sample);
+      const res = await fetch('/api/analyze', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Lỗi phân tích tệp.');
+      return data;
+    }
+
+    async function analyzeSingle(payload) {
+      const loading = document.getElementById('singleLoading');
+      const section = document.getElementById('singleResult');
+      loading.classList.add('visible');
+      section.classList.remove('visible');
+      try {
+        const data = await callAnalyze(payload);
+        lastSingleResult = data;
+        renderSingle(data);
+        section.classList.add('visible');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        loading.classList.remove('visible');
+      }
+    }
+
+    function entropyColor(e) {
+      if (e >= 7.0) return '#be123c';
+      if (e >= 6.0) return '#b45309';
+      return '#15803d';
+    }
+
+    function renderSingle(d) {
+      document.getElementById('resFilename').textContent = d.filename;
+      document.getElementById('resSize').textContent = fmtInt(d.core_features.file_size) + ' bytes';
+      document.getElementById('resEntropy').textContent = fmtFloat(d.core_features.file_entropy) + ' bit/byte';
+      document.getElementById('resHash').textContent = d.sha256;
+
+      const ent = Number(d.core_features.file_entropy);
+      const pct = Math.min(100, Math.max(0, (ent / 8.0) * 100));
+      document.getElementById('scaleMarker').style.left = pct + '%';
+      let zone = 'Mức thấp (dữ liệu thưa hoặc văn bản)';
+      if (ent >= 7.0) zone = 'Mức cao (dấu hiệu nén hoặc mã hóa mạnh)';
+      else if (ent >= 5.5) zone = 'Mức trung bình (mã máy biên dịch thông thường)';
+      document.getElementById('scaleZoneLabel').textContent = zone;
+
+      const peBadge = document.getElementById('resPeBadge');
+      if (d.is_empty) {
+        peBadge.className = 'badge rose';
+        peBadge.textContent = 'Tệp rỗng';
+      } else if (d.is_pe) {
+        peBadge.className = 'badge green';
+        peBadge.textContent = 'Windows PE hợp lệ';
+      } else {
+        peBadge.className = 'badge amber';
+        peBadge.textContent = 'Không phải PE';
+      }
+
+      const alertBox = document.getElementById('nonPeAlert');
+      const verdictGrid = document.getElementById('verdictGrid');
+      const sectionsCard = document.getElementById('sectionsCard');
+
+      if (d.is_empty || !d.is_pe) {
+        alertBox.style.display = 'block';
+        alertBox.textContent = d.is_empty
+          ? 'Tệp có kích thước 0 byte nên không thể trích xuất đặc trưng.'
+          : 'Tệp tải lên không phải định dạng Windows PE (.exe hoặc .dll). Các chỉ số section và PE Header đặt về 0 và hệ thống không chạy suy luận mô hình để tránh cảnh báo sai.';
+        verdictGrid.style.display = 'none';
+        sectionsCard.style.display = 'none';
+      } else {
+        alertBox.style.display = 'none';
+        verdictGrid.style.display = 'grid';
+
+        const s1 = d.stage1;
+        const s1Tone = s1.pred === 1 ? 'rose' : 'green';
+        document.getElementById('s1Status').className = 'verdict-status ' + s1Tone;
+        document.getElementById('s1Status').textContent = s1.label;
+        document.getElementById('s1Prob').textContent = fmtPct(s1.prob);
+        const s1Bar = document.getElementById('s1Bar');
+        s1Bar.className = 'progress-fill ' + s1Tone;
+        s1Bar.style.width = (s1.prob * 100) + '%';
+        document.getElementById('s1Sub').textContent =
+          `Đối chứng ngưỡng tay 7.0: ${s1.threshold_gt7 ? 'Vượt ngưỡng (> 7.0)' : 'Dưới ngưỡng (≤ 7.0)'}.`;
+
+        const s2 = d.stage2;
+        const s2Tone = s2.pred === 1 ? 'amber' : 'green';
+        document.getElementById('s2Status').className = 'verdict-status ' + s2Tone;
+        document.getElementById('s2Status').textContent = s2.label;
+        document.getElementById('s2Prob').textContent = fmtPct(s2.prob);
+        const s2Bar = document.getElementById('s2Bar');
+        s2Bar.className = 'progress-fill ' + s2Tone;
+        s2Bar.style.width = (s2.prob * 100) + '%';
+        document.getElementById('s2Sub').textContent =
+          'Đánh giá tĩnh trên 11 đặc trưng (Entropy và PE Header), chỉ mang tính tham khảo.';
+
+        if (d.sections && d.sections.length > 0) {
+          sectionsCard.style.display = 'block';
+          document.getElementById('sectionsTableBody').innerHTML = d.sections.map((sec) => {
+            const w = Math.min(100, (sec.entropy / 8.0) * 100);
+            const col = entropyColor(sec.entropy);
+            return `
+              <tr>
+                <td class="mono" style="font-weight:600;">${sec.name}</td>
+                <td><span class="badge neutral mono">${sec.perms}</span></td>
+                <td class="num mono">${fmtInt(sec.raw_size)} B</td>
+                <td class="num mono">${fmtInt(sec.virtual_size)} B</td>
+                <td class="num mono">
+                  <div class="ent-cell">
+                    <div class="ent-mini-track">
+                      <div class="ent-mini-fill" style="width:${w}%; background:${col};"></div>
+                    </div>
+                    <span style="color:${col}; font-weight:600;">${fmtFloat(sec.entropy)}</span>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        } else {
+          sectionsCard.style.display = 'none';
+        }
+      }
+
+      document.getElementById('coreTableBody').innerHTML = Object.entries(d.core_features).map(([k, v]) => `
+        <tr>
+          <td class="mono">${k}</td>
+          <td class="num mono">${Number.isInteger(v) ? fmtInt(v) : fmtFloat(v)}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('extraTableBody').innerHTML = Object.entries(d.extra_features).map(([k, v]) => `
+        <tr>
+          <td class="mono">${k}</td>
+          <td class="num mono">${fmtInt(v)}</td>
+        </tr>
+      `).join('');
+
+      const chartCard = document.getElementById('entropyChartCard');
+      if (d.window_profile && d.window_profile.length > 0) {
+        chartCard.style.display = 'block';
+        const labels = d.window_profile.map((p) => p.kb + ' KB');
+        const values = d.window_profile.map((p) => p.entropy);
+        const refLine = d.window_profile.map(() => 7.0);
+
+        if (windowChartInst) windowChartInst.destroy();
+        windowChartInst = new Chart(document.getElementById('windowChart'), {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: 'Entropy cục bộ',
+                data: values,
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.08)',
+                fill: true,
+                tension: 0.2,
+                pointRadius: 0,
+                borderWidth: 2,
+              },
+              {
+                label: 'Ngưỡng 7.0',
+                data: refLine,
+                borderColor: '#be123c',
+                borderDash: [5, 5],
+                borderWidth: 1.5,
+                pointRadius: 0,
+                fill: false,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { min: 0, max: 8, grid: { color: '#f4f4f5' } },
+              x: { grid: { display: false }, ticks: { maxTicksLimit: 10 } },
+            },
+          },
+        });
+      } else {
+        chartCard.style.display = 'none';
+      }
+    }
+
+    document.getElementById('copyHashBtn').addEventListener('click', () => {
+      const h = document.getElementById('resHash').textContent;
+      navigator.clipboard.writeText(h);
+      const btn = document.getElementById('copyHashBtn');
+      btn.textContent = 'Đã chép';
+      setTimeout(() => (btn.textContent = 'Sao chép'), 1500);
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      if (!lastSingleResult) return;
+      const blob = new Blob([JSON.stringify(lastSingleResult, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `packscope_${lastSingleResult.filename}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // Compare mode
+    const cmpFileA = document.getElementById('cmpFileA');
+    const cmpFileB = document.getElementById('cmpFileB');
+    const cmpSampleA = document.getElementById('cmpSampleA');
+    const cmpSampleB = document.getElementById('cmpSampleB');
+
+    cmpFileA.addEventListener('change', () => {
+      if (cmpFileA.files.length) {
+        document.getElementById('cmpLabelA').textContent = cmpFileA.files[0].name;
+        cmpSampleA.value = '';
+      }
+    });
+    cmpFileB.addEventListener('change', () => {
+      if (cmpFileB.files.length) {
+        document.getElementById('cmpLabelB').textContent = cmpFileB.files[0].name;
+        cmpSampleB.value = '';
+      }
+    });
+    cmpSampleA.addEventListener('change', () => {
+      if (cmpSampleA.value) {
+        cmpFileA.value = '';
+        document.getElementById('cmpLabelA').textContent = 'Chọn tệp từ máy...';
+      }
+    });
+    cmpSampleB.addEventListener('change', () => {
+      if (cmpSampleB.value) {
+        cmpFileB.value = '';
+        document.getElementById('cmpLabelB').textContent = 'Chọn tệp từ máy...';
+      }
+    });
+
+    document.getElementById('runCompareBtn').addEventListener('click', async () => {
+      const payA = cmpFileA.files.length ? { file: cmpFileA.files[0] } : (cmpSampleA.value ? { sample: cmpSampleA.value } : null);
+      const payB = cmpFileB.files.length ? { file: cmpFileB.files[0] } : (cmpSampleB.value ? { sample: cmpSampleB.value } : null);
+      if (!payA || !payB) {
+        alert('Vui lòng chọn đủ cả Tệp A và Tệp B để so sánh.');
+        return;
+      }
+
+      const loading = document.getElementById('compareLoading');
+      const section = document.getElementById('compareResult');
+      loading.classList.add('visible');
+      section.classList.remove('visible');
+      try {
+        const [a, b] = await Promise.all([callAnalyze(payA), callAnalyze(payB)]);
+        renderCompare(a, b);
+        section.classList.add('visible');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        loading.classList.remove('visible');
+      }
+    });
+
+    function renderCompare(a, b) {
+      const ac = a.core_features, bc = b.core_features;
+      const ae = a.extra_features, be = b.extra_features;
+
+      const sizeDiff = bc.file_size - ac.file_size;
+      const entDiff = bc.file_entropy - ac.file_entropy;
+      const maxDiff = bc.sec_ent_max - ac.sec_ent_max;
+      const secDiff = bc.n_sections - ac.n_sections;
+
+      document.getElementById('compareKpis').innerHTML = `
+        <div class="kpi-card">
+          <div class="kpi-label">Kích thước (Tệp B)</div>
+          <div class="kpi-val mono">${fmtInt(bc.file_size)} B</div>
+          <div class="kpi-delta" style="color:${sizeDiff < 0 ? 'var(--green)' : 'var(--text-muted)'}">
+            ${sizeDiff >= 0 ? '+' : ''}${fmtInt(sizeDiff)} B so với A
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Entropy toàn tệp (Tệp B)</div>
+          <div class="kpi-val mono">${fmtFloat(bc.file_entropy)}</div>
+          <div class="kpi-delta" style="color:${entDiff > 0 ? 'var(--rose)' : 'var(--green)'}">
+            ${entDiff >= 0 ? '+' : ''}${fmtFloat(entDiff)} bit/byte
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Max Section Entropy (Tệp B)</div>
+          <div class="kpi-val mono">${fmtFloat(bc.sec_ent_max)}</div>
+          <div class="kpi-delta" style="color:${maxDiff > 0 ? 'var(--rose)' : 'var(--green)'}">
+            ${maxDiff >= 0 ? '+' : ''}${fmtFloat(maxDiff)} bit/byte
+          </div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Số section PE (Tệp B)</div>
+          <div class="kpi-val mono">${bc.n_sections}</div>
+          <div class="kpi-delta" style="color:var(--text-muted)">
+            ${secDiff >= 0 ? '+' : ''}${secDiff} section so với A
+          </div>
+        </div>
+      `;
+
+      document.getElementById('cmpColA').textContent = a.filename;
+      document.getElementById('cmpColB').textContent = b.filename;
+
+      const s1A = a.stage1 ? `${a.stage1.label} (${fmtPct(a.stage1.prob)})` : 'Không phải PE';
+      const s1B = b.stage1 ? `${b.stage1.label} (${fmtPct(b.stage1.prob)})` : 'Không phải PE';
+      const s2A = a.stage2 ? `${a.stage2.label} (${fmtPct(a.stage2.prob)})` : 'Không phải PE';
+      const s2B = b.stage2 ? `${b.stage2.label} (${fmtPct(b.stage2.prob)})` : 'Không phải PE';
+
+      const rows = [
+        ['Giai đoạn 1 (Packing)', s1A, s1B],
+        ['Giai đoạn 2 (Malware)', s2A, s2B],
+        ['file_size (bytes)', fmtInt(ac.file_size), fmtInt(bc.file_size)],
+        ['file_entropy', fmtFloat(ac.file_entropy), fmtFloat(bc.file_entropy)],
+        ['n_sections', ac.n_sections, bc.n_sections],
+        ['sec_ent_max', fmtFloat(ac.sec_ent_max), fmtFloat(bc.sec_ent_max)],
+        ['sec_ent_mean', fmtFloat(ac.sec_ent_mean), fmtFloat(bc.sec_ent_mean)],
+        ['sec_ent_min', fmtFloat(ac.sec_ent_min), fmtFloat(bc.sec_ent_min)],
+        ['header_SizeOfCode', fmtInt(ae.header_SizeOfCode), fmtInt(be.header_SizeOfCode)],
+        ['header_SizeOfImage', fmtInt(ae.header_SizeOfImage), fmtInt(be.header_SizeOfImage)],
+        ['header_AddressOfEntryPoint', fmtInt(ae.header_AddressOfEntryPoint), fmtInt(be.header_AddressOfEntryPoint)],
+      ];
+
+      document.getElementById('compareTableBody').innerHTML = rows.map(([k, va, vb], idx) => `
+        <tr style="${idx < 2 ? 'font-weight:600; background:#fafafa;' : ''}">
+          <td class="${idx >= 2 ? 'mono' : ''}">${k}</td>
+          <td class="num ${idx >= 2 ? 'mono' : ''}">${va}</td>
+          <td class="num ${idx >= 2 ? 'mono' : ''}">${vb}</td>
+        </tr>
+      `).join('');
+
+      if (compareChartInst) compareChartInst.destroy();
+      compareChartInst = new Chart(document.getElementById('compareChart'), {
+        type: 'bar',
+        data: {
+          labels: ['file_entropy', 'sec_ent_max', 'sec_ent_mean', 'sec_ent_min'],
+          datasets: [
+            {
+              label: a.filename,
+              data: [ac.file_entropy, ac.sec_ent_max, ac.sec_ent_mean, ac.sec_ent_min],
+              backgroundColor: 'rgba(113, 113, 122, 0.72)',
+              borderRadius: 5,
+            },
+            {
+              label: b.filename,
+              data: [bc.file_entropy, bc.sec_ent_max, bc.sec_ent_mean, bc.sec_ent_min],
+              backgroundColor: 'rgba(37, 99, 235, 0.85)',
+              borderRadius: 5,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 0, max: 8, grid: { color: '#f4f4f5' } },
+            x: { grid: { display: false } },
+          },
+        },
+      });
+    }
+
+    // Modal
+    const modal = document.getElementById('infoModal');
+    document.getElementById('openInfoBtn').addEventListener('click', async () => {
+      const res = await fetch('/api/model-info');
+      const info = await res.json();
+      document.getElementById('modalBody').innerHTML = `
+        <table class="info-table">
+          <tbody>
+            <tr>
+              <td>Giai đoạn 1</td>
+              <td><strong>${info.stage1.title}</strong> (${info.stage1.algorithm}, ${info.stage1.n_features} đặc trưng từ <span class="mono">${info.stage1.source}</span>)</td>
+            </tr>
+            <tr>
+              <td>Giai đoạn 2</td>
+              <td><strong>${info.stage2.title}</strong> (${info.stage2.algorithm}, ${info.stage2.n_features} đặc trưng từ <span class="mono">${info.stage2.source}</span>). ${info.stage2.reason}</td>
+            </tr>
+            <tr>
+              <td>Dữ liệu huấn luyện</td>
+              <td><strong>${info.dataset.source}</strong><br/>${info.dataset.groups}</td>
+            </tr>
+            <tr>
+              <td>Chống rò rỉ dữ liệu</td>
+              <td>${info.dataset.split}</td>
+            </tr>
+            <tr>
+              <td>Nguyên tắc an toàn</td>
+              <td>${info.dataset.note}</td>
+            </tr>
+          </tbody>
+        </table>
+      `;
+      modal.classList.add('open');
+    });
+    document.getElementById('closeInfoBtn').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+    loadSamples();
+  </script>
+</body>
+</html>

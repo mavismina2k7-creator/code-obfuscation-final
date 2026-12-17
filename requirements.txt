@@ -3,4 +3,5 @@ pandas
 scikit-learn
 pefile
 joblib
+flask
 streamlit
